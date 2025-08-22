@@ -1,6 +1,35 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from 'axios';
+
 function CreatePostForm() {
+  const [_form, _setForm] = useState({
+    content: "",
+    id: "",
+    likes: "",
+    title: "",
+  })
+
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    const { name, value} = e.target;
+    _setForm((prev) => ({
+      ...prev, [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefaut();
+    try {
+      await axios.post("http://localhost:4000/posts", _form);
+      navigate("/");
+    } catch(error) {
+      console.error(`Something went wrong: ${error}`)
+    }
+  }
   return (
-    <form className="post-form">
+    <form className="post-form" onSubmit={handleSubmit}>
       <h1>Create Post Form</h1>
       <div className="input-container">
         <label>
@@ -10,7 +39,8 @@ function CreatePostForm() {
             name="title"
             type="text"
             placeholder="Enter title here"
-            onChange={() => {}}
+            value={_form.title}
+            onChange={handleChange}
           />
         </label>
       </div>
@@ -22,7 +52,8 @@ function CreatePostForm() {
             name="content"
             type="text"
             placeholder="Enter content here"
-            onChange={() => {}}
+            value={_form.content}
+            onChange={handleChange}
             rows={4}
             cols={30}
           />
